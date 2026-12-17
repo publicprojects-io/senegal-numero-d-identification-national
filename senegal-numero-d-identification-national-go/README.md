@@ -1,0 +1,287 @@
+# senegal-numero-d-identification-national-with-go
+
+Validate the **National Identification Number (NIN)** of **Senegal** — Numéro d'identification national (NIN) (Sénégal) — in Go.
+
+- No runtime dependencies.
+- One function to check a value, one type to carry a checked value.
+- Every error names the rule that failed.
+- Rules and worked examples are written down in a [specification](spec/index.md).
+- The Go twin of the Rust crate [`senegal-numero-d-identification-national`](https://github.com/publicprojects-io/senegal-numero-d-identification-national-with-rust): same rules, same results.
+
+## Introduction
+
+Thirteen digits under Decree 2005-787: a sex digit (1 male, 2 female), the three-digit civil registry centre, the four-digit year the birth was registered and a five-digit registration number, sometimes followed by a one-digit differentiation index. There is no check digit.
+
+**Where to find it:** Printed on the back of the Senegalese ECOWAS biometric identity card, in the electoral block.
+
+| | |
+|---|---|
+| Country | Senegal (Sénégal), ISO 3166 code `SN` |
+| Identifier | National Identification Number (NIN) |
+| Native name | Numéro d'identification national (NIN) |
+| Check digit | none published; format rules only |
+
+People mistype identifiers. A check digit, where the scheme has one, catches most single-digit
+mistakes and swapped neighbours; format and date rules catch much of the rest. Validating at
+the point of entry turns a silent data-quality problem into an immediate, specific message.
+
+Validation is not verification. A valid value is well formed; only the issuing authority can say
+whether it was issued, and to whom.
+
+## Installation
+
+```sh
+go get github.com/publicprojects-io/senegal-numero-d-identification-national-with-go
+```
+
+The module needs Go 1.22 or later. Import it as `senegal_numero_d_identification_national "github.com/publicprojects-io/senegal-numero-d-identification-national-with-go"`.
+
+## Quick start
+
+```go
+// A well-formed value passes.
+senegal_numero_d_identification_national.Validate("1 234 1985 01234") // nil
+senegal_numero_d_identification_national.IsValid("1 234 1985 01234") // true
+
+// A malformed value fails with the rule it broke.
+errors.Is(senegal_numero_d_identification_national.Validate("§ 234 1985 01234"), senegal_numero_d_identification_national.Characters) // true
+```
+
+## Tutorial
+
+### 1. Validate what the user typed
+
+```go
+package main
+
+import (
+	"fmt"
+
+	senegal_numero_d_identification_national "github.com/publicprojects-io/senegal-numero-d-identification-national-with-go"
+)
+
+func main() {
+	typed := "1 234 1985 01234"
+	if err := senegal_numero_d_identification_national.Validate(typed); err == nil {
+		// Accept the value.
+		fmt.Println("accepted")
+	}
+	// Output:
+	// accepted
+}
+```
+
+### 2. Tell the user what is wrong
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	senegal_numero_d_identification_national "github.com/publicprojects-io/senegal-numero-d-identification-national-with-go"
+)
+
+func main() {
+	message := func(err error) string {
+		switch {
+		case errors.Is(err, senegal_numero_d_identification_national.Characters):
+			return "This number contains characters that are not allowed."
+		case errors.Is(err, senegal_numero_d_identification_national.Length):
+			return "This number has the wrong number of characters."
+		case errors.Is(err, senegal_numero_d_identification_national.Checksum):
+			return "This number looks mistyped: its check digit does not match."
+		case errors.Is(err, senegal_numero_d_identification_national.Date):
+			return "The date of birth in this number is not a real date."
+		case errors.Is(err, senegal_numero_d_identification_national.Structure):
+			return "This number does not follow the issuing rules."
+		}
+		return "This number is not valid."
+	}
+
+	fmt.Println(message(senegal_numero_d_identification_national.Validate("§ 234 1985 01234")))
+	// Output:
+	// This number contains characters that are not allowed.
+}
+```
+
+### 3. Keep the validated value
+
+```go
+package main
+
+import (
+	"fmt"
+
+	senegal_numero_d_identification_national "github.com/publicprojects-io/senegal-numero-d-identification-national-with-go"
+)
+
+func main() {
+	id, err := senegal_numero_d_identification_national.Parse("1 234 1985 01234")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(id)
+	fmt.Printf("stored %d characters\n", len(id.String()))
+	// Output:
+	// 1234198501234
+	// stored 13 characters
+}
+```
+
+### 4. Normalize before storing
+
+```go
+package main
+
+import (
+	"fmt"
+
+	senegal_numero_d_identification_national "github.com/publicprojects-io/senegal-numero-d-identification-national-with-go"
+)
+
+func main() {
+	fmt.Println(senegal_numero_d_identification_national.Compact("1 234 1985 01234"))
+	// Output:
+	// 1234198501234
+}
+```
+
+### 5. Check many values at once
+
+```go
+package main
+
+import (
+	"fmt"
+
+	senegal_numero_d_identification_national "github.com/publicprojects-io/senegal-numero-d-identification-national-with-go"
+)
+
+func main() {
+	inputs := []string{"1 234 1985 01234", "§ 234 1985 01234", ""}
+	var accepted []string
+	problems := 0
+	for _, value := range inputs {
+		if senegal_numero_d_identification_national.IsValid(value) {
+			accepted = append(accepted, value)
+		} else {
+			problems++
+		}
+	}
+	fmt.Println(len(accepted), problems)
+	// Output:
+	// 1 2
+}
+```
+
+### 6. Catch an invalid value
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	senegal_numero_d_identification_national "github.com/publicprojects-io/senegal-numero-d-identification-national-with-go"
+)
+
+func main() {
+	_, err := senegal_numero_d_identification_national.Parse("§ 234 1985 01234")
+	var kind senegal_numero_d_identification_national.ErrorKind
+	fmt.Println(errors.As(err, &kind), kind == senegal_numero_d_identification_national.Characters)
+	fmt.Println(err)
+	// Output:
+	// true true
+	// characters that cannot appear in this identifier
+}
+```
+
+## Examples
+
+Every row below is a test in this package.
+
+| Input | Result |
+|---|---|
+| `1 234 1985 01234` | `nil` |
+| `123419850123` | `senegal_numero_d_identification_national.Length` |
+| `3234198501234` | `senegal_numero_d_identification_national.Structure` |
+| `22341985012341` | `nil` |
+| `§ 234 1985 01234` | `senegal_numero_d_identification_national.Characters` |
+
+## Format
+
+Thirteen digits under Decree 2005-787: a sex digit (1 male, 2 female), the three-digit civil registry centre, the four-digit year the birth was registered and a five-digit registration number, sometimes followed by a one-digit differentiation index. There is no check digit.
+
+## Validation rules
+
+Thirteen digits (Decree 2005-787), the national identification number (NIN): a sex digit (1 male, 2 female), the three-digit civil registry centre, the four-digit year the birth was registered and a five-digit registration number, sometimes followed by a one-digit differentiation index. There is no check digit.
+
+The rules run in order, and the first one broken is reported:
+
+| Kind | Meaning for this identifier | Example input |
+|---|---|---|
+| `Characters` | a character outside the identifier's alphabet, such as a letter where only digits belong, a lower-case letter, or a symbol | `§ 234 1985 01234` |
+| `Length` | too few or too many characters once separators are removed | `123419850123` |
+| `Structure` | a rule of the scheme is broken, such as an unassigned prefix, a reserved block, a region code that does not exist, or a serial that is never issued | `3234198501234` |
+
+Nothing is repaired: a value is never trimmed, padded, re-cased or guessed. A value that breaks a
+rule is reported, so the person who typed it can correct it.
+
+## API
+
+| Item | Purpose |
+|---|---|
+| `Validate(value string) error` | Check a value; on failure, return the `ErrorKind` of the rule it broke. |
+| `IsValid(value string) bool` | Check a value when only yes or no matters. |
+| `Compact(value string) string` | The normalized form that is validated and stored. |
+| `SenegalNumeroDIdentificationNational` | A validated value: `Parse` (returns an error), `String`, `MarshalText`, `UnmarshalText`; comparable with `==`. |
+| `ErrorKind` | `Characters`, `Length`, `Checksum`, `Date`, `Structure`; implements `error`, so `errors.Is` and `errors.As` work. |
+
+Every exported function is total over strings: none panics. Full documentation is in the Go doc comments (`go doc`).
+
+## Design
+
+- **Specification first.** [spec/index.md](spec/index.md) is the contract. A change to a rule
+  changes the spec, the code, the Go doc comments and the tests together.
+- **Report, never repair.** Invalid input is reported, not corrected.
+- **Total.** Validation returns for every string, including empty strings and any Unicode. A
+  test feeds it multi-byte characters at every position.
+- **Standalone.** No runtime dependencies, and no code shared with the other identifier
+  packages in its family: it carries its own copy of every helper it uses.
+- **Strict.** `go vet` clean; byte-level ASCII tests, as the Rust crate's.
+- **Same as Rust.** Results match the Rust crate `senegal-numero-d-identification-national` for every input.
+
+## Privacy and security
+
+A national identifier is personal data, and in many countries a sensitive one. Validate it where
+it is entered; store it only where it is needed; keep it out of logs, URLs, analytics and error
+messages. This package never logs, stores or transmits anything, and its errors carry no part
+of the input.
+
+## Limitations
+
+- A valid value is well formed, not necessarily issued, current or belonging to the person who
+  presents it. Only the issuing authority can confirm that.
+- Only published rules are applied. This scheme publishes no check-digit algorithm, so format rules are all that can be checked.
+- Rules follow the scheme as documented in the references below; issuing practice can change.
+
+## Development
+
+```sh
+go test ./...   # unit tests, worked examples and the README examples
+go vet ./...
+```
+
+## References
+
+- [National identification number](https://en.wikipedia.org/wiki/National_identification_number)
+- [Specification](spec/index.md)
+- Lily Design System `senegal-numero-d-identification-national-input` and `senegal-numero-d-identification-national-view` components, whose documented format
+  and validator this package follows.
+
+## License
+
+MIT, Apache-2.0, BSD-3-Clause, GPL-2.0-only, GPL-3.0-only, OGL-UK-3.0, CC-BY-SA-4.0; see [LICENSE.md](LICENSE.md).
