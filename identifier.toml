@@ -1,0 +1,28 @@
+# Inputs for one national personal identifier: metadata, ownership and worked vectors.
+# Hand-written. The validators are in defs/; everything else in this directory is generated.
+slug = "senegal-numero-d-identification-national"
+crate = "senegal-numero-d-identification-national"
+owner_team = "publicprojects-io/senegal-numero-d-identification-national-maintainers"
+
+# Worked vectors imported from the Lily Design System: [input, "ok" or the failure reason].
+vectors = [
+]
+
+[country]
+name = "Sénégal"
+name_en = "Senegal"
+iso = "SN"
+
+[identifier]
+name = "Numéro d'identification national (NIN)"
+name_en = "National Identification Number (NIN)"
+reference_title = "National identification number"
+reference_url = "https://en.wikipedia.org/wiki/National_identification_number"
+description = "Thirteen digits under Decree 2005-787: a sex digit (1 male, 2 female), the three-digit civil registry centre, the four-digit year the birth was registered and a five-digit registration number, sometimes followed by a one-digit differentiation index. There is no check digit."
+where_found = "Printed on the back of the Senegalese ECOWAS biometric identity card, in the electoral block."
+format = "Thirteen digits under Decree 2005-787: a sex digit (1 male, 2 female), the three-digit civil registry centre, the four-digit year the birth was registered and a five-digit registration number, sometimes followed by a one-digit differentiation index. There is no check digit."
+
+# Status of this identifier's validator in the Lily Design System (shared/national-identifiers.ts).
+[lily]
+status = "open"
+detail = "no validator yet (research-candidate-identifiers.md)"

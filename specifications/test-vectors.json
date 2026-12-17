@@ -1,0 +1,51 @@
+{
+  "identifier": "senegal-numero-d-identification-national",
+  "crate": "senegal-numero-d-identification-national",
+  "version": "0.1.0",
+  "kinds": {
+    "Characters": "characters that cannot appear in this identifier",
+    "Length": "the wrong number of characters",
+    "Checksum": "the check digit or check letter does not match",
+    "Date": "an embedded date that is not a real calendar date",
+    "Structure": "a structural rule of the scheme is broken"
+  },
+  "vectors": [
+    {
+      "id": "TV-1",
+      "input": "1 234 1985 01234",
+      "expected": "Ok",
+      "compact": "1234198501234"
+    },
+    {
+      "id": "TV-2",
+      "input": "123419850123",
+      "expected": "Length",
+      "compact": "123419850123"
+    },
+    {
+      "id": "TV-3",
+      "input": "3234198501234",
+      "expected": "Structure",
+      "compact": "3234198501234"
+    },
+    {
+      "id": "TV-4",
+      "input": "22341985012341",
+      "expected": "Ok",
+      "compact": "22341985012341"
+    },
+    {
+      "id": "TV-5",
+      "input": "§ 234 1985 01234",
+      "expected": "Characters",
+      "compact": "§234198501234"
+    }
+  ],
+  "compact_vectors": [
+    {
+      "id": "CV-1",
+      "input": "1 234 1985 01234",
+      "compact": "1234198501234"
+    }
+  ]
+}
