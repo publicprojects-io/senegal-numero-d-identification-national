@@ -37,7 +37,7 @@ project, or let CMake fetch it and link the target `publicprojects::senegal_nume
 include(FetchContent)
 FetchContent_Declare(senegal_numero_d_identification_national
   GIT_REPOSITORY https://github.com/publicprojects-io/senegal-numero-d-identification-national.git
-  GIT_TAG implementations/cpp/v0.1.0
+  GIT_TAG implementations/cpp/v0.1.1
   SOURCE_SUBDIR implementations/cpp)
 FetchContent_MakeAvailable(senegal_numero_d_identification_national)
 target_link_libraries(your_target PRIVATE publicprojects::senegal_numero_d_identification_national)

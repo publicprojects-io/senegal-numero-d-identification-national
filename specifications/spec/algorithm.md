@@ -1,7 +1,7 @@
 ---
 title: "Algorithm: National Identification Number (NIN) (Senegal)"
 identifier: senegal-numero-d-identification-national
-version: 0.1.0
+version: 0.1.1
 status: accepted
 ---
 
@@ -127,5 +127,5 @@ function check_digits(s, lengths):
 
 ## Source
 
-The reference implementation is section `senegal-numero-d-identification-national` of `generator/defs/senegal-numero-d-identification-national/defs/rust.rs` in the Rust
+The reference implementation is section `senegal-numero-d-identification-national` of `senegal-numero-d-identification-national/defs/rust.rs` in the Rust
 generator, emitted as the crate [`senegal-numero-d-identification-national`](https://github.com/publicprojects-io/senegal-numero-d-identification-national/tree/main/implementations/rust).

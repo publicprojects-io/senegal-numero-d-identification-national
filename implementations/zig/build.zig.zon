@@ -1,6 +1,6 @@
 .{
     .name = .senegal_numero_d_identification,
-    .version = "0.1.0",
+    .version = "0.1.1",
     .fingerprint = 0xd60648e0938e9708, // Changing this has security and trust implications.
     .minimum_zig_version = "0.17.1",
     .dependencies = .{},

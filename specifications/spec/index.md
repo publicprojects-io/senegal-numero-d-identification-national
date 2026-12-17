@@ -1,7 +1,7 @@
 ---
 title: "Specification: National Identification Number (NIN) (Senegal)"
 identifier: senegal-numero-d-identification-national
-version: 0.1.0
+version: 0.1.1
 status: accepted
 ---
 
@@ -12,7 +12,7 @@ status: accepted
 | Identifier | National Identification Number (NIN) — Numéro d'identification national (NIN) |
 | Country | Senegal (Sénégal), ISO 3166 code `SN` |
 | Slug | `senegal-numero-d-identification-national` |
-| Version | 0.1.0 |
+| Version | 0.1.1 |
 | Status | accepted |
 | Reference implementation | [`senegal-numero-d-identification-national`](https://github.com/publicprojects-io/senegal-numero-d-identification-national/tree/main/implementations/rust) (Rust) |
 

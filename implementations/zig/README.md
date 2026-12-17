@@ -33,7 +33,7 @@ whether it was issued, and to whom.
 Add the package to your `build.zig.zon` under the name `senegal_numero_d_identification_national`:
 
 ```sh
-zig fetch --save=senegal_numero_d_identification_national https://github.com/publicprojects-io/senegal-numero-d-identification-national/releases/download/implementations/zig/v0.1.0/senegal-numero-d-identification-national-with-zig-0.1.0.tar.gz
+zig fetch --save=senegal_numero_d_identification_national https://github.com/publicprojects-io/senegal-numero-d-identification-national/releases/download/implementations/zig/v0.1.1/senegal-numero-d-identification-national-with-zig-0.1.1.tar.gz
 ```
 
 Then import its module in `build.zig`:

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(senegal_numero_d_identification_national
-  VERSION 0.1.0
+  VERSION 0.1.1
   DESCRIPTION "Validate the National Identification Number (NIN) of Senegal"
   HOMEPAGE_URL "https://github.com/publicprojects-io/senegal-numero-d-identification-national/tree/main/implementations/cpp"
   LANGUAGES CXX)
